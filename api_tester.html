@@ -1,0 +1,504 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Fraud Detection API - Interactive Tester</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: #0d0d0d; /* deep black background */
+            color: #eee;
+            min-height: 100vh;
+            padding: 20px;
+        }
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+        .header {
+            background: #1f1f1f;
+            padding: 30px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.5);
+        }
+        .header h1 {
+            color: #ffcc00;
+            margin-bottom: 10px;
+        }
+        .header p {
+            color: #ccc;
+            font-size: 16px;
+        }
+        .content {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+        }
+        .card {
+            background: #1e1e1e;
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.5);
+        }
+        .card h2 {
+            color: #ffcc00;
+            margin-bottom: 20px;
+            font-size: 20px;
+        }
+        .form-group {
+            margin-bottom: 15px;
+        }
+        label {
+            display: block;
+            margin-bottom: 5px;
+            color: #ccc;
+            font-weight: 500;
+        }
+        input, select {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #444;
+            border-radius: 5px;
+            font-size: 14px;
+            font-family: inherit;
+            background: #2b2b2b;
+            color: #eee;
+        }
+        input:focus, select:focus {
+            outline: none;
+            border-color: #ffcc00;
+            box-shadow: 0 0 5px rgba(255, 204, 0, 0.4);
+            background: #3a3a3a;
+        }
+        .button-group {
+            display: flex;
+            gap: 10px;
+            margin-top: 20px;
+        }
+        button {
+            flex: 1;
+            padding: 12px;
+            border: none;
+            border-radius: 5px;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        .btn-primary {
+            background: #ffcc00;
+            color: #0d0d0d;
+        }
+        .btn-primary:hover {
+            background: #e6b800;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(255, 204, 0, 0.4);
+        }
+        .btn-secondary {
+            background: #444;
+            color: #ccc;
+        }
+        .btn-secondary:hover {
+            background: #555;
+        }
+        .result {
+            margin-top: 20px;
+            padding: 15px;
+            border-radius: 5px;
+            background: #f5f5f5;
+            display: none;
+        }
+        .result.show {
+            display: block;
+        }
+        .result.success {
+            background: #d4edda;
+            border: 1px solid #c3e6cb;
+            color: #155724;
+        }
+        .result.error {
+            background: #f8d7da;
+            border: 1px solid #f5c6cb;
+            color: #721c24;
+        }
+        .result.warning {
+            background: #fff3cd;
+            border: 1px solid #ffeeba;
+            color: #856404;
+        }
+        .result.info {
+            background: #d1ecf1;
+            border: 1px solid #bee5eb;
+            color: #0c5460;
+        }
+        .prediction-badge {
+            display: inline-block;
+            padding: 8px 16px;
+            border-radius: 20px;
+            font-weight: 600;
+            margin: 10px 0;
+        }
+        .badge-fraud {
+            background: #f8d7da;
+            color: #721c24;
+        }
+        .badge-legitimate {
+            background: #d4edda;
+            color: #155724;
+        }
+        .badge-high {
+            background: #f8d7da;
+            color: #721c24;
+        }
+        .badge-medium {
+            background: #fff3cd;
+            color: #856404;
+        }
+        .badge-low {
+            background: #d4edda;
+            color: #155724;
+        }
+        .loading {
+            display: none;
+            text-align: center;
+            margin: 20px 0;
+        }
+        .spinner {
+            border: 4px solid #f3f3f3;
+            border-top: 4px solid #667eea;
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            animation: spin 1s linear infinite;
+            margin: 0 auto;
+        }
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        .grid-2 {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+        }
+        .status-indicator {
+            padding: 10px;
+            border-radius: 5px;
+            margin-bottom: 20px;
+            text-align: center;
+            font-weight: 600;
+        }
+        .status-ok {
+            background: #d4edda;
+            color: #155724;
+        }
+        .status-error {
+            background: #f8d7da;
+            color: #721c24;
+        }
+        @media (max-width: 768px) {
+            .content {
+                grid-template-columns: 1fr;
+            }
+            .grid-2 {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Header -->
+        <div class="header">
+            <h1>🚨 Fraud Detection API - Interactive Tester</h1>
+            <p>Test the fraud detection system with single or batch predictions</p>
+            <div id="status" class="status-indicator" style="display:none;"></div>
+        </div>
+
+        <!-- Single Prediction -->
+        <div class="content">
+            <div class="card">
+                <h2>💳 Single Transaction Prediction</h2>
+                <form id="singleForm">
+                    <div class="grid-2">
+                        <div class="form-group">
+                            <label>Transaction Amount ($)</label>
+                            <input type="number" id="amount" value="150" step="0.01" required>
+                        </div>
+                        <div class="form-group">
+                            <label>Merchant Risk Score (0-100)</label>
+                            <input type="number" id="risk" value="25" min="0" max="100" required>
+                        </div>
+                        <div class="form-group">
+                            <label>Customer Age</label>
+                            <input type="number" id="age" value="35" min="18" max="120" required>
+                        </div>
+                        <div class="form-group">
+                            <label>Days as Customer</label>
+                            <input type="number" id="days" value="1000" min="0" required>
+                        </div>
+                        <div class="form-group">
+                            <label>Transactions in 24h</label>
+                            <input type="number" id="trans24h" value="5" min="0" required>
+                        </div>
+                        <div class="form-group">
+                            <label>Transactions in 30d</label>
+                            <input type="number" id="trans30d" value="45" min="0" required>
+                        </div>
+                        <div class="form-group">
+                            <label>Avg Transaction Amount</label>
+                            <input type="number" id="avgAmount" value="100" step="0.01" required>
+                        </div>
+                        <div class="form-group">
+                            <label>Transaction Velocity</label>
+                            <input type="number" id="velocity" value="1.5" step="0.1" min="0" required>
+                        </div>
+                        <div class="form-group">
+                            <label>Hour of Day (0-23)</label>
+                            <input type="number" id="hour" value="14" min="0" max="23" required>
+                        </div>
+                        <div class="form-group">
+                            <label>Merchant Category</label>
+                            <select id="category" required>
+                                <option value="retail">Retail</option>
+                                <option value="gas">Gas</option>
+                                <option value="online">Online</option>
+                                <option value="restaurant">Restaurant</option>
+                                <option value="atm">ATM</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label>Country</label>
+                            <select id="country" required>
+                                <option value="US">USA</option>
+                                <option value="UK">UK</option>
+                                <option value="CA">Canada</option>
+                                <option value="AU">Australia</option>
+                                <option value="DE">Germany</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label>Device Type</label>
+                            <select id="device" required>
+                                <option value="mobile">Mobile</option>
+                                <option value="desktop">Desktop</option>
+                                <option value="pos">POS</option>
+                                <option value="atm">ATM</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="button-group">
+                        <button type="button" class="btn-secondary" onclick="populateLegit()">📊 Legitimate Example</button>
+                        <button type="button" class="btn-secondary" onclick="populateFraud()">⚠️ Fraud Example</button>
+                        <button type="submit" class="btn-primary">🔍 Predict</button>
+                    </div>
+                </form>
+                <div class="loading" id="singleLoading">
+                    <div class="spinner"></div>
+                    <p>Analyzing transaction...</p>
+                </div>
+                <div class="result" id="singleResult"></div>
+            </div>
+
+            <!-- API Info & Batch Test -->
+            <div class="card">
+                <h2>📋 API Information</h2>
+                <div id="apiInfo" style="margin-bottom: 20px;">
+                    <p><strong>Status:</strong> <span id="apiStatus">Loading...</span></p>
+                    <p><strong>Base URL:</strong> http://localhost:5001</p>
+                    <p><strong>Version:</strong> 1.0.0</p>
+                </div>
+                <h3 style="color: #667eea; margin-top: 20px; margin-bottom: 10px;">📌 Available Endpoints:</h3>
+                <ul style="margin-left: 20px; line-height: 1.8;">
+                    <li><strong>GET /</strong> - API info</li>
+                    <li><strong>GET /health</strong> - Health check</li>
+                    <li><strong>POST /predict</strong> - Single prediction</li>
+                    <li><strong>POST /predict-batch</strong> - Batch predictions</li>
+                </ul>
+                <h3 style="color: #ffcc00; margin-top: 20px; margin-bottom: 10px;">🧪 Quick Test:</h3>
+                <button type="button" class="btn-primary" onclick="testHealth()" style="width:100%;">Test API Connection</button>
+                <div class="result" id="healthResult"></div>
+                <!-- training controls -->
+                <h3 style="color: #ffcc00; margin-top: 20px; margin-bottom: 10px;">🚧 Train Models:</h3>
+                <button type="button" class="btn-secondary" id="trainBtn" onclick="startTraining()" style="width:100%;">Start Training</button>
+                <div class="result" id="trainResult"></div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function populateLegit() {
+            document.getElementById('amount').value = 75;
+            document.getElementById('risk').value = 15;
+            document.getElementById('age').value = 50;
+            document.getElementById('days').value = 2000;
+            document.getElementById('trans24h').value = 2;
+            document.getElementById('trans30d').value = 20;
+            document.getElementById('avgAmount').value = 80;
+            document.getElementById('velocity').value = 0.8;
+            document.getElementById('hour').value = 14;
+            document.getElementById('category').value = 'retail';
+            document.getElementById('country').value = 'US';
+            document.getElementById('device').value = 'pos';
+        }
+
+        function populateFraud() {
+            document.getElementById('amount').value = 4500;
+            document.getElementById('risk').value = 88;
+            document.getElementById('age').value = 26;
+            document.getElementById('days').value = 8;
+            document.getElementById('trans24h').value = 14;
+            document.getElementById('trans30d').value = 180;
+            document.getElementById('avgAmount').value = 1100;
+            document.getElementById('velocity').value = 7.5;
+            document.getElementById('hour').value = 2;
+            document.getElementById('category').value = 'online';
+            document.getElementById('country').value = 'UK';
+            document.getElementById('device').value = 'mobile';
+        }
+
+        function testHealth() {
+            const resultDiv = document.getElementById('healthResult');
+            resultDiv.className = 'result show info';
+            resultDiv.innerHTML = '<div class="spinner"></div><p>Testing API connection...</p>';
+            
+            fetch('http://localhost:5001/health')
+                .then(response => response.json())
+                .then(data => {
+                    resultDiv.className = 'result show success';
+                    resultDiv.innerHTML = '✅ API is healthy and responding!';
+                    updateAPIStatus('Connected', true);
+                })
+                .catch(error => {
+                    resultDiv.className = 'result show error';
+                    resultDiv.innerHTML = '❌ API is not responding: ' + error.message;
+                    updateAPIStatus('Disconnected', false);
+                });
+        }
+
+        function updateAPIStatus(status, isOk) {
+            const statusDiv = document.getElementById('status');
+            statusDiv.style.display = 'block';
+            statusDiv.textContent = '🔄 API Status: ' + status;
+            statusDiv.className = 'status-indicator ' + (isOk ? 'status-ok' : 'status-error');
+        }
+
+        document.getElementById('singleForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            
+            const transaction = {
+                transaction_amount: parseFloat(document.getElementById('amount').value),
+                transaction_time: parseInt(document.getElementById('hour').value),
+                merchant_risk_score: parseFloat(document.getElementById('risk').value),
+                customer_age: parseInt(document.getElementById('age').value),
+                days_customer: parseInt(document.getElementById('days').value),
+                num_transactions_24h: parseInt(document.getElementById('trans24h').value),
+                num_transactions_30d: parseInt(document.getElementById('trans30d').value),
+                avg_transaction_amount: parseFloat(document.getElementById('avgAmount').value),
+                transaction_velocity: parseFloat(document.getElementById('velocity').value),
+                merchant_category: document.getElementById('category').value,
+                country: document.getElementById('country').value,
+                device_type: document.getElementById('device').value
+            };
+
+            const loadingDiv = document.getElementById('singleLoading');
+            const resultDiv = document.getElementById('singleResult');
+            
+            loadingDiv.style.display = 'block';
+            resultDiv.className = '';
+
+            try {
+                const response = await fetch('http://localhost:5001/predict', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify(transaction)
+                });
+
+                const data = await response.json();
+                loadingDiv.style.display = 'none';
+
+                if (data.success) {
+                    const pred = data.prediction;
+                    const isFraud = pred.is_fraud === 1;
+                    const fraudBadge = isFraud ? 'badge-fraud' : 'badge-legitimate';
+                    const fraudText = isFraud ? '🚨 FRAUD DETECTED' : '✅ LEGITIMATE';
+                    
+                    const riskBadge = {
+                        'Low Risk': 'badge-low',
+                        'Medium Risk': 'badge-medium',
+                        'High Risk': 'badge-high'
+                    }[pred.risk_level] || 'badge-low';
+
+                    resultDiv.className = 'result show success';
+                    resultDiv.innerHTML = `
+                        <h3>Prediction Result</h3>
+                        <p><strong>Fraud Probability:</strong> ${(parseFloat(pred.fraud_probability) * 100).toFixed(2)}%</p>
+                        <div class="prediction-badge ${fraudBadge}">${fraudText}</div>
+                        <p><strong>Risk Level:</strong> <span class="prediction-badge ${riskBadge}">${pred.risk_level}</span></p>
+                        <p><strong>Confidence:</strong> ${(parseFloat(pred.confidence) * 100).toFixed(2)}%</p>
+                    `;
+                } else {
+                    resultDiv.className = 'result show error';
+                    resultDiv.innerHTML = `<strong>Error:</strong> ${data.error}`;
+                }
+            } catch (error) {
+                loadingDiv.style.display = 'none';
+                resultDiv.className = 'result show error';
+                resultDiv.innerHTML = `<strong>Connection Error:</strong> ${error.message}`;
+            }
+        });
+
+        // training helpers
+        async function startTraining() {
+            const resultDiv = document.getElementById('trainResult');
+            resultDiv.className = 'result show info';
+            resultDiv.innerHTML = '<div class="spinner"></div><p>Starting training...</p>';
+            document.getElementById('trainBtn').disabled = true;
+
+            try {
+                const resp = await fetch('http://localhost:5001/train', { method: 'POST' });
+                const data = await resp.json();
+                if (resp.status === 202 && data.success) {
+                    resultDiv.className = 'result show success';
+                    resultDiv.innerHTML = '✅ Training initiated. This may take a few minutes.';
+                } else {
+                    resultDiv.className = 'result show error';
+                    resultDiv.innerHTML = '❌ ' + (data.message || 'Unable to start training');
+                    document.getElementById('trainBtn').disabled = false;
+                }
+            } catch (err) {
+                resultDiv.className = 'result show error';
+                resultDiv.innerHTML = '❌ Connection error: ' + err.message;
+                document.getElementById('trainBtn').disabled = false;
+            }
+        }
+
+        async function checkTrainingStatus() {
+            try {
+                const resp = await fetch('http://localhost:5001/train-status');
+                const data = await resp.json();
+                if (!data.running) {
+                    document.getElementById('trainBtn').disabled = false;
+                }
+            } catch (_) {
+                // ignore
+            }
+        }
+
+        // Check API status on page load
+        window.addEventListener('load', () => {
+            testHealth();
+            setInterval(checkTrainingStatus, 5000);
+        });
+    </script>
+</body>
+</html>
